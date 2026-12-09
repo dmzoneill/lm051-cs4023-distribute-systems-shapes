@@ -146,7 +146,7 @@ public final class ShapesClientUi extends JFrame {
   /** Sends the canvas shapes to the server. */
   public void sendShapesToServer() {
     ShapesClient client = new ShapesClient();
-    client.send(this.drawArea.getSerializedShapes());
+    client.send(this.drawArea.getShapes());
   }
 
   /** Forwards clicks on the canvas and buttons to the window. */
