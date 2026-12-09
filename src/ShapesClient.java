@@ -1,67 +1,44 @@
+import java.io.BufferedOutputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
+import java.io.OutputStream;
 import java.net.Socket;
 import java.net.UnknownHostException;
-import java.util.ArrayList;
 
-public class ShapesClient 
-{
-	Socket senderSocket;
-	ObjectOutputStream out;
- 	
- 	private ArrayList <ObjectOutputStream> shapesSerialized;
- 	
- 	private void send()
- 	{
- 		try
- 		{
- 			this.senderSocket = new Socket( "localhost" , 5600 );
- 			this.out = new ObjectOutputStream( this.senderSocket.getOutputStream() );
- 			this.out.flush();
-			
- 			 			
-			for( int h = 0; h < this.shapesSerialized.size(); h++ )				
-			{
-				try
-				{
-					this.out.writeObject( this.shapesSerialized.get(h) );
-					this.out.flush();
-				}
-				catch( IOException ioException )
-				{
-					ioException.printStackTrace();
-				}			
-			}
+/** Sends shapes to the shapes server over a TCP socket. */
+public final class ShapesClient {
+  /** TCP port of the shapes server. */
+  private static final int PORT = 56000;
 
-		}
-		catch( UnknownHostException unknownHost )
-		{
-			System.err.println( "You are trying to connect to an unknown host!" );
-		}
-		catch(IOException ioException)
-		{
-			ioException.printStackTrace();
-		}
-		finally
-		{
-			try
-			{
-				this.out.close();
-				this.senderSocket.close();
-			}
-			catch(IOException ioException)
-			{
-				ioException.printStackTrace();
-			}
-		}
- 	}
- 	
- 	
- 	public void send( ArrayList <ObjectOutputStream> shapesSerialized )
- 	{
- 		this.shapesSerialized = shapesSerialized;
- 		this.send();
- 	}
+  /** Server host. */
+  private static final String HOST = "localhost";
 
+  /**
+   * Sends the shapes and closes the connection.
+   *
+   * @param shapes the shapes to send
+   */
+  public void send(final Shape[] shapes) {
+    try (Socket socket = new Socket(HOST, PORT);
+        DataOutputStream out = open(socket)) {
+      new ShapeWire(out).writeAll(shapes);
+    } catch (UnknownHostException ex) {
+      System.err.println("You are trying to connect to an unknown host!");
+    } catch (IOException ex) {
+      ex.printStackTrace();
+    }
+  }
+
+  /**
+   * Buffered output for a connected socket.
+   *
+   * @param socket the open socket
+   * @return the data output
+   * @throws IOException if the socket has no output
+   */
+  private static DataOutputStream open(final Socket socket) throws IOException {
+    OutputStream raw = socket.getOutputStream();
+    OutputStream buffered = new BufferedOutputStream(raw);
+    return new DataOutputStream(buffered);
+  }
 }
